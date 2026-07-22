@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
 
@@ -10,8 +10,8 @@ from datetime import datetime
 # exactly what data shape you will hand them.
 
 class ExerciseSet(BaseModel):
-    reps: int
-    weight_kg: float
+    reps: int = Field(gt=0)
+    weight_kg: float = Field(ge=0)
     rpe: Optional[float] = None  # Rate of Perceived Exertion (1-10)
 
 class HistoricalExerciseLog(BaseModel):
@@ -47,3 +47,34 @@ class ReadinessScore(BaseModel):
     score: int
     fatigue_level: str  # e.g., 'Low', 'Moderate', 'High'
     limiting_factors: List[str]  # e.g., ['Poor sleep last night', 'High soreness']
+
+
+class ProgressionRequest(BaseModel):
+    """Safety-approved inputs to the deterministic Member 2 engine."""
+    profile: PerformanceProfile
+    readiness: ReadinessScore
+    goal: str = "hypertrophy"
+    target_sets: int = Field(default=3, ge=1, le=10)
+    rep_min: Optional[int] = Field(default=None, ge=1)
+    rep_max: Optional[int] = Field(default=None, ge=1)
+    active_injuries: List[str] = Field(default_factory=list)
+    is_exercise_safe: bool = True
+    safety_reason: Optional[str] = None
+
+
+class ExercisePrescription(BaseModel):
+    exercise_name: str
+    sets: int = Field(ge=1)
+    reps: int = Field(ge=1)
+    weight_kg: float = Field(ge=0)
+    rest_seconds: int = Field(ge=0)
+    tempo: str
+    strategy: str
+    rationale: List[str]
+    safety_notes: List[str] = Field(default_factory=list)
+
+
+class ProgressionResult(BaseModel):
+    prescription: ExercisePrescription
+    readiness_score: int = Field(ge=0, le=100)
+    requires_review: bool = False
