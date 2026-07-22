@@ -1,0 +1,16 @@
+# FitAI X — Progressive Overload Engine
+# Member 3: Product & API Engineer
+
+# ── Core API ──────────────────────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.8.2
+python-dotenv==1.0.1
+
+# ── LLM ───────────────────────────────────────────────────────────────
+google-generativeai==0.7.2
+
+# ── Testing ───────────────────────────────────────────────────────────
+pytest==8.3.3
+httpx==0.27.2          # Required by FastAPI TestClient
+pytest-cov==5.0.0      # Coverage reports
